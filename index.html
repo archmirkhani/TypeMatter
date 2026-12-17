@@ -277,6 +277,21 @@ body.kr .ohead{font-size:9.5px;letter-spacing:.02em}
   #objbar .swr#swr{width:auto;flex-wrap:nowrap}
   #objbar #gdir2{display:flex}
 }
+
+/* CREDITS: a full-screen sheet, opened from the top-right, closed by a click anywhere or Esc */
+#credits{position:fixed;inset:0;z-index:20;display:grid;place-items:center;padding:6vh 7vw;cursor:pointer;
+  background:color-mix(in srgb,var(--bg) 94%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  opacity:0;pointer-events:none;transition:opacity .35s ease}
+#credits.on{opacity:1;pointer-events:auto}
+#credits .cr{width:min(1000px,100%);color:var(--ink);transform:translateY(10px);transition:transform .45s cubic-bezier(.2,.8,.2,1)}
+#credits.on .cr{transform:none}
+#credits h2{margin:0;font:800 clamp(34px,5vw,60px)/1 var(--disp);letter-spacing:-.01em}
+#credits .sub{margin:14px 0 40px;color:var(--soft);font:400 clamp(14px,1.3vw,17px)/1.5 "Noto Sans KR",var(--ui)}
+#credits dl{display:grid;grid-template-columns:minmax(120px,220px) 1fr;gap:16px 24px;margin:0;font:400 clamp(14px,1.25vw,17px)/1.65 "Noto Sans KR",var(--ui)}
+#credits dt{color:var(--soft)}#credits dd{margin:0}
+#credits .note{margin-top:36px;padding-top:22px;border-top:1px solid var(--line);color:var(--soft);font:400 13.5px/1.8 "Noto Sans KR",var(--ui)}
+#credits .close{margin-top:26px;color:var(--soft);font:400 13px/1 "Noto Sans KR",var(--ui);opacity:.8}
+@media(max-width:700px){#credits dl{grid-template-columns:1fr;gap:4px}#credits dd{margin-bottom:12px}}
 </style>
 </head>
 <body>
@@ -350,7 +365,23 @@ body.kr .ohead{font-size:9.5px;letter-spacing:.02em}
     <button class="cb" id="clearb" data-i18n="clear">CLEAR</button>
   </div>
 </div>
+<div id="credits" role="dialog" aria-modal="true" aria-label="CREDITS">
+  <div class="cr">
+    <h2>TYPE MATTER</h2>
+    <p class="sub" data-i18n="cr_sub">글자의 물성 · 인터랙티브 타이포그래피 웹사이트</p>
+    <dl>
+      <dt data-i18n="cr_plan">기획 · 디자인</dt><dd data-i18n="cr_me">마르얌</dd>
+      <dt data-i18n="cr_code">인터랙션 · 코딩</dt><dd data-i18n="cr_code_v">마르얌 · AI 코딩 도구 Claude(Anthropic) 활용</dd>
+      <dt data-i18n="cr_engine">물리 엔진</dt><dd>Matter.js 0.19.0 — Liam Brummitt (MIT License) · <a href="https://brm.io/matter-js/" target="_blank" rel="noopener" style="color:inherit">brm.io/matter-js</a></dd>
+      <dt data-i18n="cr_fonts">서체</dt><dd>Syne · Noto Sans KR · Noto Serif KR · IBM Plex Sans KR · IBM Plex Mono · Nanum Myeongjo · Open Sans · Black Han Sans · Vazirmatn<br><span data-i18n="cr_fonts_v">Google Fonts (SIL Open Font License 1.1 / Apache License 2.0)</span></dd>
+      <dt data-i18n="cr_made">제작</dt><dd data-i18n="cr_made_v">서울과학기술대학교 시각디자인전공 · UX미디어스튜디오 A02 기말 프로젝트 · 2026</dd>
+    </dl>
+    <p class="note"><span data-i18n="cr_note1">서체와 물리 엔진의 저작권은 각 원저작자에게 있습니다.</span><br><span data-i18n="cr_note2">이 페이지는 비상업적 교육·전시 목적으로 만들었습니다. 디자인과 코드 © 2026 마르얌.</span></p>
+    <p class="close" data-i18n="cr_close">화면을 누르면 닫혀요</p>
+  </div>
+</div>
 <div id="corner">
+  <button class="cc tipb" id="credt" data-i18n-tip="credits" data-tip="CREDITS" aria-label="CREDITS"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.2"/><circle cx="12" cy="7.8" r=".6" fill="currentColor"/></svg></button>
   <button class="cc tipb" id="themet" data-i18n-tip="theme" data-tip="LIGHT / DARK" aria-label="LIGHT / DARK"><svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg><svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></svg></button>
   <div class="lang" role="group" aria-label="Language"><button data-lang="en" aria-pressed="true">EN</button><button data-lang="kr" aria-pressed="false">KR</button></div>
 </div>
@@ -753,7 +784,7 @@ addEventListener('keydown',e=>{
   if(t===ta||e.metaKey||e.ctrlKey||e.altKey)return;
   if(e.key==='Escape'){sel.clear();const was=openId;closePanels();if(was)focusTA();return}
   // focus is in the toolbar, a menu or a panel: keys operate the interface and never become letters
-  if(t.closest&&t.closest('#bar,.menu,.pop,#nx,#dock,#topr,#objbar,#corner')){menuKeys(e);if(e.key.length===1&&e.key!==' ')e.preventDefault();return}
+  if(t.closest&&t.closest('#bar,.menu,.pop,#nx,#dock,#topr,#objbar,#corner,#credits')){menuKeys(e);if(e.key.length===1&&e.key!==' ')e.preventDefault();return}
   if(t.tagName==='INPUT'||t.tagName==='SELECT'||t.tagName==='BUTTON')return;
   if(e.key.length===1||e.key==='Enter'||e.key==='Backspace'||e.key==='Process'){
     focusTA();
@@ -1963,7 +1994,7 @@ document.querySelectorAll('#swr .swb').forEach(b=>b.addEventListener('click',()=
 const I18N={
   mode:['MODE','모드'],material:['MATERIAL','재질'],tune:['TUNE','조정'],break:['BREAK','부수기'],rebuild:['REBUILD','되살리기'],
   blend:['BLEND','블렌드'],kill:['DISSOLVE','소멸'],morph:['MORPH','변형'],remove:['REMOVE','지우개'],clear:['CLEAR','비우기'],
-  object:['OBJECT','도형'],dir:['DIR','방향'],clear_sure:['CLEAR — SURE?','정말 비울까요?'],color:['COLOR','색'],direction:['DIRECTION','방향'],theme:['LIGHT / DARK','라이트 / 다크'],
+  object:['OBJECT','도형'],credits:['CREDITS','크레딧'],cr_sub:['The physicality of type · an interactive typography website','글자의 물성 · 인터랙티브 타이포그래피 웹사이트'],cr_plan:['Concept · Design','기획 · 디자인'],cr_me:['Maryam','마르얌'],cr_code:['Interaction · Code','인터랙션 · 코딩'],cr_code_v:['Maryam · with the AI coding tool Claude (Anthropic)','마르얌 · AI 코딩 도구 Claude(Anthropic) 활용'],cr_engine:['Physics engine','물리 엔진'],cr_fonts:['Typefaces','서체'],cr_fonts_v:['Google Fonts (SIL Open Font License 1.1 / Apache License 2.0)','Google Fonts (SIL Open Font License 1.1 / Apache License 2.0)'],cr_made:['Made at','제작'],cr_made_v:['Seoul National University of Science and Technology · Visual Design · UX Media Studio A02 final project · 2026','서울과학기술대학교 시각디자인전공 · UX미디어스튜디오 A02 기말 프로젝트 · 2026'],cr_note1:['Copyright of the typefaces and the physics engine belongs to their original authors.','서체와 물리 엔진의 저작권은 각 원저작자에게 있습니다.'],cr_note2:['Made for non-commercial education and exhibition. Design and code © 2026 Maryam.','이 페이지는 비상업적 교육·전시 목적으로 만들었습니다. 디자인과 코드 © 2026 마르얌.'],cr_close:['Click anywhere to close','화면을 누르면 닫혀요'],dir:['DIR','방향'],clear_sure:['CLEAR — SURE?','정말 비울까요?'],color:['COLOR','색'],direction:['DIRECTION','방향'],theme:['LIGHT / DARK','라이트 / 다크'],
   up:['UP','위'],down:['DOWN','아래'],left:['LEFT','왼쪽'],right:['RIGHT','오른쪽'],
   m_gravity:['GRAVITY','중력'],m_magnet:['MAGNET','자석'],m_repel:['REPEL','반발'],m_wind:['WIND','바람'],m_liquid:['LIQUID','액체'],m_orbit:['ORBIT','궤도'],m_chaos:['CHAOS','혼돈'],
   t_normal:['NORMAL','기본'],t_glass:['GLASS','유리'],t_chrome:['CHROME','크롬'],t_liquid:['LIQUID','액체'],t_glow:['GLOW','발광'],t_paper:['PAPER','종이'],t_pixel:['PIXEL','픽셀'],t_smoke:['SMOKE','연기'],
@@ -2107,6 +2138,12 @@ function drawDying(now){
 }
 $('blendb').addEventListener('click',()=>{setBlend(!BL.on);focusTA()});
 $('killb').addEventListener('click',()=>{setTool(S.tool==='kill'?'grab':'kill');if(S.tool==='kill'&&LANG==='kr')toast('소멸 — 글자를 눌러 흩어 보세요');else if(S.tool==='kill')toast('DISSOLVE — click a letter to scatter it');focusTA()});
+
+/* CREDITS sheet */
+function setCredits(on){$('credits').classList.toggle('on',on);if(!on)focusTA()}
+$('credt').addEventListener('click',e=>{e.stopPropagation();setCredits(true)});
+$('credits').addEventListener('click',e=>{if(e.target.closest('a'))return;setCredits(false)});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&$('credits').classList.contains('on')){e.stopPropagation();setCredits(false)}},true);
 $('breakb').addEventListener('click',()=>{breakText();focusTA()});
 let clrT=null;
 $('clearb').addEventListener('click',e=>{const b=e.currentTarget;
